@@ -1,0 +1,7 @@
+source,reference,lower,upper,mean,sd,p_H1,p_H2,p_H3,include
+FIDB,Parra et al. 2026,,,,,0.200,0.500,0.300,TRUE
+Pubic symphysis,Brooks and Suchey 1990,21,46,33.5,6.38,0.576,0.402,0.005,TRUE
+Epiphyseal fusion,Schaefer et al. 2009,21,34,34.0,6.52,0.543,0.432,0.004,TRUE
+Fourth rib,Hartnett 2010b,36,48,42.0,3.06,0.011,0.984,0.004,TRUE
+Auricular-acetabulum,Rouge-Maillart et al. 2009,15,44,29.5,4.47,0.874,0.109,0.000,TRUE
+TA3-V1.0,Boldsen et al. 2026,26.5,55.1,40.8,7.30,0.211,0.683,0.104,TRUE

@@ -1,0 +1,26 @@
+Package: BayAD
+Type: Package
+Title: Bayesian Age-at-Death Estimation and Sequential Integration of Age Evidence
+Version: 1.0.0
+Authors@R: c(
+    person("Roberto C.", "Parra", email = "ropachi@gmail.com", role = c("aut", "cre")),
+    person("BayAD contributors", role = "ctb"))
+Description: Implements the BayAD framework for adult age-at-death estimation.
+    A Bayesian log-log regression of age on root dentin translucency (RDT),
+    calibrated on the Forensic International Dental Database (FIDB), provides a
+    baseline posterior predictive distribution. This distribution is partitioned
+    into mutually exclusive age hypotheses (conditional on a minimum adult age),
+    which are updated sequentially with complementary dental and skeletal evidence
+    through likelihood ratios. Updated hypotheses are recombined in a Gaussian
+    mixture on the log-age scale to give a continuous age estimate, credible
+    intervals, and a combined likelihood ratio.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: stats
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/[user]/BayAD
+BugReports: https://github.com/[user]/BayAD/issues
+RoxygenNote: 7.3.1

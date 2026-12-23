@@ -1,0 +1,92 @@
+---
+title: "BayAD step by step: the Brazilian verification case"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BayAD step by step: the Brazilian verification case}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup}
+library(BayAD)
+```
+
+This vignette reproduces, step by step, every value reported for the documented
+34-year-old Brazilian male in the manuscript (Tables 1 and 2).
+
+## Step 1. Baseline posterior from RDT
+
+The case has RDT = 3.93 mm. `bayad_baseline()` returns the posterior predictive
+distribution of log age, ln(age) = θ₀ + θ₁ ln(RDT + 1). With the rounded published
+coefficients the estimate is close to, but not identical with, the value obtained
+with the fitted model (43.07 years); with FIDB data, use `fit_bayad_model()`.
+
+```{r}
+b <- bayad_baseline(3.93)
+b$estimate
+b_ms <- list(mean_log = log(43.07), sd_log = 0.2299)  # values used in the manuscript
+```
+
+## Step 2. Operational age hypotheses
+
+The posterior is partitioned into H₁ [20, 35), H₂ [35, 50) and H₃ [50, ∞),
+conditional on age ≥ 20 years. These intervals are an operational device inspired by
+Buikstra and Ubelaker (1994); any set of exhaustive intervals can be passed through
+`breaks`.
+
+```{r}
+hypothesis_probs(b_ms$mean_log, b_ms$sd_log)
+prior <- c(0.1819, 0.5611, 0.2570)  # reported in the manuscript
+```
+
+## Step 3. Complementary evidence
+
+Each indicator's interval is represented as a normal age distribution; its mass in
+each hypothesis is P(E|H). The FIDB evidence is the age distribution of the 10
+reference individuals with the closest RDT (`fidb_neighbors()`, `evidence_neighbors()`).
+
+```{r}
+evidence_interval(21, 46)          # pubic symphysis
+case <- read.csv(system.file("extdata", "brazil_case.csv", package = "BayAD"))
+E <- as.matrix(case[, c("p_H1", "p_H2", "p_H3")]); rownames(E) <- case$source
+E
+```
+
+## Step 4. Hypothesis-specific updating
+
+LRᵢⱼ = 1 / P(Eⱼ | not Hᵢ), and the LRs of all sources are multiplied (Eq. 15 of the
+manuscript).
+
+```{r}
+up <- update_hypotheses(prior, E)
+round(up$lr_source, 3)
+up$lr
+up$posterior
+```
+
+## Steps 5-6. Gaussian mixture and weight of evidence
+
+```{r}
+res <- bayad(evidence = E, prior = prior, baseline = b_ms,
+             cond_ages = c(26.76, 42.35, 46.02), lr_initial = 2099.2)
+res
+```
+
+Intervals are computed within the central 80% support of the mixture; use
+`support = 0.68` or `support = 0.50` for the narrower conventions, or `support = 1`
+for ordinary equal-tailed intervals.
+
+```{r, fig.width = 6, fig.height = 3.5}
+a <- seq(15, 80, by = 0.25)
+plot(a, res$gmm$density(a), type = "l", lwd = 2, xlab = "Age (years)", ylab = "Density")
+abline(v = c(34, res$gmm$estimate), lty = c(2, 1), col = c("grey40", "black"))
+legend("topright", c("Integrated estimate", "Documented age"), lty = c(1, 2),
+       col = c("black", "grey40"), bty = "n")
+```
+
+## Assumptions to keep in mind
+
+* LRᵢⱼ ≈ 1 / P(Eⱼ | not Hᵢ) assumes P(Eⱼ | Hᵢ) ≈ 1 and can overstate LR magnitude.
+* Multiplying LRs assumes conditional independence; avoid entering sources that share
+  measurements, or TA3 together with the same phase-based structures.
+* Phase-based ranges are approximated by normal distributions.
